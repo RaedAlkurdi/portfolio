@@ -8,6 +8,8 @@ import {
   Flag,
   CornerDownRight,
 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import workflowDemo from "@/assets/support-workflow.webm";
 
 function Purchase() {
   return (
@@ -140,11 +142,59 @@ function Pitch() {
 }
 
 const artwork = [Purchase, Support, Tokens, Classification, Pitch];
-export function ProjectArt({ index }: { index: number }) {
+
+function WorkflowPreview({ active }: { active: boolean }) {
+  const video = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
+
+  useEffect(() => {
+    const player = video.current;
+    if (!player) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const sync = () => {
+      if (active && !motion.matches) {
+        void player.play().catch(() => setPlaying(false));
+      } else {
+        player.pause();
+        if (player.currentTime) player.currentTime = 0;
+        setPlaying(false);
+      }
+    };
+
+    sync();
+    motion.addEventListener("change", sync);
+    return () => motion.removeEventListener("change", sync);
+  }, [active]);
+
+  return (
+    <video
+      ref={video}
+      className="workflow-preview"
+      src={workflowDemo}
+      preload="none"
+      muted
+      loop
+      playsInline
+      data-playing={active && playing}
+      onPlaying={() => setPlaying(true)}
+      onPause={() => setPlaying(false)}
+    />
+  );
+}
+
+export function ProjectArt({
+  index,
+  previewActive = false,
+}: {
+  index: number;
+  previewActive?: boolean;
+}) {
   const Art = artwork[index];
   return (
     <div className={`art art-${index}`} aria-hidden="true">
       {Art && <Art />}
+      {Art === Support && <WorkflowPreview active={previewActive} />}
     </div>
   );
 }

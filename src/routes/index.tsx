@@ -83,6 +83,8 @@ function Header() {
 function Projects() {
   const [filter, setFilter] = useState("");
   const [grid, setGrid] = useState(true);
+  const [workflowHover, setWorkflowHover] = useState(false);
+  const [workflowFocus, setWorkflowFocus] = useState(false);
   const shown = projects.filter((project) => !filter || project.tags.includes(filter));
   return (
     <section id="projects" className="container-page block-section" aria-labelledby="selected">
@@ -120,9 +122,30 @@ function Projects() {
       <div className={grid ? "gallery" : "project-list"}>
         {shown.map((project) => {
           const i = projects.indexOf(project);
+          const hasWorkflowPreview = project.title === "Support Ticket Assistant";
           return (
-            <article className="project" key={project.title}>
-              <ProjectArt index={i} />
+            <article
+              className="project"
+              key={project.title}
+              onPointerEnter={
+                hasWorkflowPreview
+                  ? (event) => {
+                      if (event.pointerType === "mouse") setWorkflowHover(true);
+                    }
+                  : undefined
+              }
+              onPointerLeave={hasWorkflowPreview ? () => setWorkflowHover(false) : undefined}
+              onFocus={
+                hasWorkflowPreview
+                  ? (event) => setWorkflowFocus(event.target.matches(":focus-visible"))
+                  : undefined
+              }
+              onBlur={hasWorkflowPreview ? () => setWorkflowFocus(false) : undefined}
+            >
+              <ProjectArt
+                index={i}
+                previewActive={hasWorkflowPreview && grid && (workflowHover || workflowFocus)}
+              />
               <div className="project-text">
                 <h3>
                   {project.caseStudy ? (
